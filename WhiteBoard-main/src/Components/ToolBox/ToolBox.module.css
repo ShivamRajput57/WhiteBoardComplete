@@ -1,0 +1,70 @@
+.container {
+    position: absolute;
+    top: 50%;
+    left: 20px;
+    z-index: 100;
+}
+
+.container:has(.selectOptionContainer) {
+    background: white;
+    padding: 12px;
+    border: 2px solid #333;
+    border-radius: 8px;
+}
+
+.selectOptionContainer {
+    margin-bottom: 10px;
+}
+
+.toolBoxLabel {
+    font-size: 16px;
+    font-weight: bold;
+    margin-bottom: 6px;
+}
+
+.colorsContainer {
+    display: flex;
+    gap: 5px;
+}
+
+.colorBox {
+    width: 20px;
+    height: 20px;
+    border-radius: 4px;
+    cursor: pointer;
+    border: 2px solid transparent;
+}
+
+.colorBox:hover {
+    transform: scale(1.1);
+}
+
+.activeColorBox {
+    border: 3px solid #3904f7;
+    padding: 10px;
+
+    transform: scale(1.15);
+}
+
+.colorPicker {
+    cursor: pointer;
+    height: 20px;
+    width: 20px;
+    padding: 0;
+    border: 2px solid transparent;
+    border-radius: 4px;
+}
+
+.colorPicker:hover {
+    transform: scale(1.1);
+}
+
+.noFillColorBox {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: bold;
+    color: #333;
+    background-color: #f0f0f0;
+}
