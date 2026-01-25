@@ -50,7 +50,7 @@ export default function Home() {
     try {
       await api.post(
         "/canvases",
-        { canvaName: newCanvaName },
+        { canvaName: newCanvaName , ownerName: localStorage.getItem("user")},
         { headers: { Authorization: token } }
       );
       toast.success("New canva created");
@@ -136,7 +136,7 @@ export default function Home() {
               }}
             >
               <h4 style={{ margin: 0 }}>{c.canvaName}</h4>
-              <p style={{ margin: "6px 0 0 0", fontSize: 12 }}>Owner: {c.owner}</p>
+              <p style={{ margin: "6px 0 0 0", fontSize: 12 }}>Owner Name: {c.ownerName}</p>
               <p style={{ margin: "6px 0 0 0", fontSize: 12 }}>
                 Created: {c.createdAt ? new Date(c.createdAt).toLocaleString() : "-"}
               </p>

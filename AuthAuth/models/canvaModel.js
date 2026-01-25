@@ -7,6 +7,7 @@ const canvasSchema = new mongoose.Schema({
         ref: "User",
         required: true,
     },
+    ownerName: { type: String, required: true },
     canvaName: { type: String, required: true },
     shared: [{ type: mongoose.Schema.Types.ObjectId, ref: "User" }],
     elements: [{ type: mongoose.Schema.Types.Mixed }],
@@ -28,7 +29,7 @@ canvasSchema.statics.getCanvasesByUser = async function (email) {
     }
 };
 
-canvasSchema.statics.createCanvas = async function (email,canvaName){
+canvasSchema.statics.createCanvas = async function (email,canvaName,ownerName) {
     try {
         const user = await User.findOne({ email });
         if (!user) {
@@ -36,6 +37,7 @@ canvasSchema.statics.createCanvas = async function (email,canvaName){
         }
         const newCanvas = new this({
             owner: user._id,
+            ownerName: ownerName,
             canvaName: canvaName,
             elements: [],
             shared: [],

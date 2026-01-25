@@ -14,8 +14,8 @@ const getCanvases = async function (req, res) {
 const createCanvas = async function (req, res) {
     try {
         const { email } = req.tokenData;
-        const { canvaName } = req.body;
-        const newCanvas = await Canvas.createCanvas(email, canvaName);
+        const { canvaName , ownerName } = req.body;
+        const newCanvas = await Canvas.createCanvas(email, canvaName, ownerName);
         res.status(201).json(newCanvas);
     } catch (error) {
         res.status(500).json({ message: error.message });
