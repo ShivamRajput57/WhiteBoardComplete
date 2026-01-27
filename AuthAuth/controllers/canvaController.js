@@ -35,5 +35,24 @@ const loadCanvasById = async function (req, res) {
     }
 };
 
+const updateCanvasById = async function (req, res) {
+  try {
+    const { id } = req.params;
 
-module.exports = { getCanvases, createCanvas, loadCanvasById };
+    const updatedCanvas = await Canvas.updateElements(
+      id,
+      req.body.elements
+    );
+
+    if (!updatedCanvas) {
+      return res.status(404).json({ message: "Canvas not found" });
+    }
+
+    res.status(200).json(updatedCanvas);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
+
+module.exports = { getCanvases, createCanvas, loadCanvasById, updateCanvasById };

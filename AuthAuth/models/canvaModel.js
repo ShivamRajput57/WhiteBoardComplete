@@ -59,6 +59,23 @@ canvasSchema.statics.findById = async function (canvasId) {
     }
 };
 
+canvasSchema.statics.updateElements = async function (canvasId, elements) {
+  const updatedCanvas = await this.findByIdAndUpdate(
+    canvasId,
+    { $set: { elements } },
+    {
+      new: true,        // 🔥 return updated document
+      runValidators: true
+    }
+  );
+
+  if (!updatedCanvas) {
+    throw new Error("Canvas not found");
+  }
+
+  return updatedCanvas;
+};
+
 const Canvas = mongoose.model("Canvas", canvasSchema);
 
 module.exports = Canvas;

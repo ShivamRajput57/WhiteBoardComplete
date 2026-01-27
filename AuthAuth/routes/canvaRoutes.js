@@ -6,11 +6,13 @@ const {
     getCanvases,
     createCanvas,
     loadCanvasById,
+    updateCanvasById,
 } = require("../controllers/canvaController");
 
 console.log("✅ CANVA ROUTES LOADED");
 router.get("/", authenticateUser, getCanvases);
 router.post("/", authenticateUser, createCanvas);
 router.get("/:id", authenticateUser, loadCanvasById);
+router.put("/:id", authenticateUser, updateCanvasById);
 
 module.exports = router;
