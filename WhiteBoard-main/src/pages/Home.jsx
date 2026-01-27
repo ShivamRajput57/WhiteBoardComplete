@@ -142,7 +142,7 @@ export default function Home() {
               </p>
 
               <div style={{ marginTop: 8 }}>
-                <button onClick={() => navigate(`/canva/${c._id}`)}>Go to canva</button>
+                <button onClick={() => navigate(`/canvases/${c._id}`)}>Go to canva</button>
               </div>
             </div>
           ))}

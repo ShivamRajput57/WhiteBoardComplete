@@ -50,6 +50,14 @@ canvasSchema.statics.createCanvas = async function (email,canvaName,ownerName) {
     }   
 };
 
+canvasSchema.statics.findById = async function (canvasId) {
+    try {
+        const canvas = await this.findOne({ _id: canvasId });
+        return canvas;
+    } catch (error) {
+        throw new Error("Error finding canvas by ID: " + error.message);
+    }
+};
 
 const Canvas = mongoose.model("Canvas", canvasSchema);
 

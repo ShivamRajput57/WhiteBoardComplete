@@ -1,17 +1,12 @@
 import { useContext } from "react";
 import { Routes, Route, Link, Navigate } from "react-router-dom";
 
-import Board from "./Components/Board/Board";
-import BoardProvider from "./Components/BoardProvider";
-import ToolBar from "./Components/ToolBar/ToolBar";
-import ToolBox from "./Components/ToolBox/ToolBox";
-import ToolBoxProvider from "./Components/ToolBoxProvider";
 import AuthContext from "./Store/AuthContext";
 
 import Login from "./pages/Login.jsx";
 import Register from "./pages/Register.jsx";
 import Home from "./pages/Home.jsx";
-import DashboardBtn from "./Components/DashboardBtn/DashboardBtn.jsx";
+import QuickBoard from "./Components/QuickBoard/QuickBoard.jsx";
 
 function App() {
     let { isAuthenticated } = useContext(AuthContext);
@@ -26,19 +21,23 @@ function App() {
                     path="/"
                     element={
                         ! isAuthenticated ? (
-                            <BoardProvider>
-                                <ToolBoxProvider>
-                                    <DashboardBtn />
-                                    <Board />
-                                    <ToolBar />
-                                    <ToolBox />
-                                </ToolBoxProvider>
-                            </BoardProvider>
+                            <QuickBoard showDashboardBtn={true} />
                         ) : (
                             <Navigate to="/home" replace />
                         )
                     }
                 />
+                <Route
+                    path="/canvases/:id"
+                    element={
+                        isAuthenticated ? (
+                            <QuickBoard showDashboardBtn={false} />
+                        ) : (
+                            <Navigate to="/" replace />
+                        )
+                    }
+                />  
+                
             </Routes>
         </>
     );
