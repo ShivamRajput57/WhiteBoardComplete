@@ -96,11 +96,14 @@ let BoardReducer = (state, action) => {
                 state.currGlobalIndex + 1
             );
             newHistory.push(elementCopy);
+            
             return {
                 ...state,
                 history: newHistory,
                 currGlobalIndex: state.currGlobalIndex + 1,
+                
             };
+            
         }
 
         case TOOL_ACTIONS.ERASE: {
@@ -218,7 +221,7 @@ const BoardProvider = ({ children }) => {
                 payload: {
                     actionType: ACTION_STATES.ERASING,
                 },
-            });
+            }); 
             // console.log("erasing down", BoardState.activeToolItem);
             return;
         }
@@ -233,6 +236,8 @@ const BoardProvider = ({ children }) => {
                 size: toolBoxState[BoardState.activeToolItem]?.size,
             },
         });
+        //dubbing for the backend link
+       
     };
     let handleMouseMove = (event) => {
         if (BoardState.actionState == ACTION_STATES.WRITING) {
@@ -284,6 +289,7 @@ const BoardProvider = ({ children }) => {
                 actionType: ACTION_STATES.NONE,
             },
         });
+        console.log("element state" ,BoardIntialState.element)
     };
     let textAreaBlurHandle = (text) => {
         dispatchBoardAction({

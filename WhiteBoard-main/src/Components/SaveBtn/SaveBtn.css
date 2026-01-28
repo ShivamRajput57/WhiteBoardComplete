@@ -1,0 +1,20 @@
+.saveBtn {
+    padding: 10px 20px;
+    background-color: #3208ef;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 16px;
+    margin: 10px;
+    margin-top: 50px;
+    position: fixed;
+    top: 30px;
+    right: 10px;
+    z-index: 1000;
+}
+
+.saveBtn:hover {
+    background-color: #45a049;
+    transition: background-color 0.3s ease;
+}

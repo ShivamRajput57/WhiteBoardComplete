@@ -31,7 +31,7 @@ function App() {
                     path="/canvases/:id"
                     element={
                         isAuthenticated ? (
-                            <QuickBoard showDashboardBtn={false} />
+                            <QuickBoard showDashboardBtn={true} eachCanvas={true} />
                         ) : (
                             <Navigate to="/" replace />
                         )
