@@ -54,5 +54,21 @@ const updateCanvasById = async function (req, res) {
   }
 };
 
+const deleteCanvasById = async function (req, res) {
+  try {
+    const { id } = req.params;
+    const userId = req.tokenData.id;
 
-module.exports = { getCanvases, createCanvas, loadCanvasById, updateCanvasById };
+    const deletedCanvas = await Canvas.deleteById(id, userId);
+
+    if (!deletedCanvas) {
+      return res.status(404).json({ message: "Canvas not found or not authorized" });
+    }
+
+    res.status(200).json({ message: "Canvas deleted successfully" });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
+module.exports = { getCanvases, createCanvas, loadCanvasById, updateCanvasById, deleteCanvasById };

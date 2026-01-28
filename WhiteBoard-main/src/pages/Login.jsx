@@ -11,7 +11,7 @@ function Login() {
         password: "",
     });
 
-    const { login , isAuthenticated } = useContext(AuthContext);
+    const { login , isAuthenticated , logout } = useContext(AuthContext);
     const navigate = useNavigate();
 
     const handleChange = (e) => {
@@ -36,6 +36,9 @@ function Login() {
             navigate("/home");
         } catch (err) {
             toast.error("Login failed. Please try again.");
+           
+
+            
             console.error("Login failed:", err);
         }
     };

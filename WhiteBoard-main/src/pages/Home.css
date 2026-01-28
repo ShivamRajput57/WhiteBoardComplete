@@ -1,0 +1,55 @@
+.home-container {
+    padding: 16px;
+}
+
+.welcome-section {
+    margin-bottom: 16px;
+}
+
+.create-canva-form {
+    margin-bottom: 20px;
+    padding: 12px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    max-width: 400px;
+}
+
+.create-canva-form input {
+    padding: 6px;
+    width: 100%;
+    margin-bottom: 8px;
+}
+
+.canvases-grid {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 16px;
+    align-items: stretch;
+}
+
+.canvas-card {
+    border: 1px solid #ddd;
+    padding: 12px;
+    border-radius: 8px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+}
+
+.canvas-card h4 {
+    margin: 0;
+}
+
+.canvas-card p {
+    margin: 6px 0 0 0;
+    font-size: 12px;
+}
+
+.canvas-card-buttons {
+    margin-top: 8px;
+}
+.delteBtn{
+    
+
+    cursor: pointer;
+    margin-left: 4px;
+}

@@ -75,6 +75,23 @@ canvasSchema.statics.updateElements = async function (canvasId, elements) {
 
   return updatedCanvas;
 };
+canvasSchema.statics.deleteById = async function (canvasId, userId) {
+  if (!mongoose.Types.ObjectId.isValid(canvasId)) {
+    throw new Error("Invalid canvas ID");
+  }
+
+  const deletedCanvas = await this.findOneAndDelete({
+    _id: canvasId,
+    owner: userId,
+  });
+
+  if (!deletedCanvas) {
+    throw new Error("Canvas not found or not authorized");
+  }
+
+  return deletedCanvas;
+};
+
 
 const Canvas = mongoose.model("Canvas", canvasSchema);
 
