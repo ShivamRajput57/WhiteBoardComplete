@@ -52,9 +52,10 @@ const QuickBoard = ({ showDashboardBtn, eachCanvas }) => {
 
     if (loading) return <div>Loading canvas...</div>;
     if (error) return <div>Error loading canvas: {error}</div>;
+    console.log("Rendering QuickBoard with data:", currentBoardData.elements);
 
     return (
-        <BoardProvider>
+        <BoardProvider initialElements={currentBoardData.elements}>
             <ToolBoxProvider>
                 <DashboardBtn />
                 <SaveBtn />

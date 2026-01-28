@@ -35,7 +35,8 @@ export const TOOL_ACTIONS = {
     CHANGE_TEXT: "CHANGE_TEXT",
     UNDO: "UNDO",
     REDO: "REDO",
-    ERASE:"ERASE"
+    ERASE:"ERASE",
+    SET_ELEMENTS: "SET_ELEMENTS",
 };
 
 export const ACTION_STATES = {

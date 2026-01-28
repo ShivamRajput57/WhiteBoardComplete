@@ -1,4 +1,11 @@
-import React, { act, useReducer, useState, useContext, useCallback } from "react";
+import React, {
+    act,
+    useReducer,
+    useState,
+    useContext,
+    useCallback,
+    useEffect,
+} from "react";
 import BoardContext from "../Store/Board-context";
 
 import { TOOLBOX_ACTIONS, TOOLS } from "../Constant";
@@ -33,7 +40,7 @@ let BoardReducer = (state, action) => {
                 fill,
                 stroke,
                 size,
-                { type: state.activeToolItem }
+                { type: state.activeToolItem },
             );
 
             let prevEle = state.element;
@@ -68,7 +75,7 @@ let BoardReducer = (state, action) => {
                         fill,
                         stroke,
                         size,
-                        { type: state.activeToolItem }
+                        { type: state.activeToolItem },
                     );
                     prevEle[idx] = newEle;
                     return {
@@ -81,7 +88,7 @@ let BoardReducer = (state, action) => {
                         { x: clientX, y: clientY },
                     ];
                     prevEle[idx].path = new Path2D(
-                        getSvgPathFromStroke(getStroke(prevEle[idx].points))
+                        getSvgPathFromStroke(getStroke(prevEle[idx].points)),
                     );
                     return {
                         ...state,
@@ -93,17 +100,15 @@ let BoardReducer = (state, action) => {
             const elementCopy = [...state.element];
             const newHistory = state.history.slice(
                 0,
-                state.currGlobalIndex + 1
+                state.currGlobalIndex + 1,
             );
             newHistory.push(elementCopy);
-            
+
             return {
                 ...state,
                 history: newHistory,
                 currGlobalIndex: state.currGlobalIndex + 1,
-                
             };
-            
         }
 
         case TOOL_ACTIONS.ERASE: {
@@ -122,7 +127,7 @@ let BoardReducer = (state, action) => {
             const elementCopy = [...state.element];
             const newHistory = state.history.slice(
                 0,
-                state.currGlobalIndex + 1
+                state.currGlobalIndex + 1,
             );
             newHistory.push(elementCopy);
             return {
@@ -148,7 +153,7 @@ let BoardReducer = (state, action) => {
             newEle[idx].text = action.payload.text;
             const newHistory = state.history.slice(
                 0,
-                state.currGlobalIndex + 1
+                state.currGlobalIndex + 1,
             );
             newHistory.push(newEle);
 
@@ -177,6 +182,28 @@ let BoardReducer = (state, action) => {
                 currGlobalIndex: state.currGlobalIndex + 1,
             };
         }
+        case TOOL_ACTIONS.SET_ELEMENTS: {
+            const restoredElements = action.payload.elements.map((ele) => {
+                // Rebuild brush path after fetching from backend
+                if (ele.type === TOOLS.BRUSH && ele.points?.length) {
+                    return {
+                        ...ele,
+                        path: new Path2D(
+                            getSvgPathFromStroke(getStroke(ele.points)),
+                        ),
+                    };
+                }
+
+                return ele;
+            });
+
+            return {
+                ...state,
+                element: restoredElements,
+                history: [restoredElements],
+                currGlobalIndex: 0,
+            };
+        }
 
         default: {
             return {
@@ -193,12 +220,23 @@ let BoardIntialState = {
     history: [[]],
     currGlobalIndex: 0,
 };
-const BoardProvider = ({ children }) => {
+
+const BoardProvider = ({ children, initialElements = [] }) => {
     let [BoardState, dispatchBoardAction] = useReducer(
         BoardReducer,
-        BoardIntialState
+        BoardIntialState,
     );
     const { toolBoxState } = useContext(ToolBoxContext);
+    useEffect(() => {
+        if (initialElements.length > 0) {
+            dispatchBoardAction({
+                type: TOOL_ACTIONS.SET_ELEMENTS,
+                payload: {
+                    elements: initialElements,
+                },
+            });
+        }
+    }, [initialElements]);
 
     let handelOnClickTools = (NewTool) => {
         dispatchBoardAction({
@@ -221,7 +259,7 @@ const BoardProvider = ({ children }) => {
                 payload: {
                     actionType: ACTION_STATES.ERASING,
                 },
-            }); 
+            });
             // console.log("erasing down", BoardState.activeToolItem);
             return;
         }
@@ -237,7 +275,6 @@ const BoardProvider = ({ children }) => {
             },
         });
         //dubbing for the backend link
-       
     };
     let handleMouseMove = (event) => {
         if (BoardState.actionState == ACTION_STATES.WRITING) {
@@ -289,7 +326,7 @@ const BoardProvider = ({ children }) => {
                 actionType: ACTION_STATES.NONE,
             },
         });
-        console.log("element state" ,BoardIntialState.element)
+        console.log("element state", BoardIntialState.element);
     };
     let textAreaBlurHandle = (text) => {
         dispatchBoardAction({
@@ -305,12 +342,12 @@ const BoardProvider = ({ children }) => {
         dispatchBoardAction({
             type: TOOL_ACTIONS.UNDO,
         });
-    },[]);
+    }, []);
     let redohandler = useCallback(() => {
         dispatchBoardAction({
             type: TOOL_ACTIONS.REDO,
         });
-    },[]);
+    }, []);
     let BoardContextValue = {
         activeToolItem: BoardState.activeToolItem,
         element: BoardState.element,
