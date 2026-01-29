@@ -36,33 +36,36 @@ export default function Home() {
 
     const fetchCanvases = async () => {
         const token = localStorage.getItem("token");
+
         if (!token) {
-            setLoading(false);
-            toast.info("Not authenticated. Please login.");
             logout();
+            navigate("/");
             return;
         }
 
         try {
             setLoading(true);
+
             const res = await api.get("/canvases", {
                 headers: { Authorization: token },
             });
-            if (res.status === 401) {
-                toast.info("Session expired. Please login again.");
-                logout();
-                return;
-            }
+
             setCanvases(res.data);
 
-            const id = token ? JSON.parse(atob(token.split(".")[1])).id : null;
+            const id = JSON.parse(atob(token.split(".")[1])).id;
             setUserId(id);
-            console.log("userID", id);
         } catch (err) {
             console.error("Failed to fetch canvases:", err);
-            toast.error(
-                err.response?.data?.message || "Failed to load canvases",
-            );
+
+            if (err.response?.status === 401) {
+                toast.info("Session expired. Please login again.");
+                logout();
+                navigate("/"); //  REDIRECT HERE
+            } else {
+                toast.error(
+                    err.response?.data?.message || "Failed to load canvases",
+                );
+            }
         } finally {
             setLoading(false);
         }
@@ -180,7 +183,8 @@ export default function Home() {
                                             Go to canva
                                         </button>
                                         {c.owner === userId && (
-                                            <button className="delteBtn"
+                                            <button
+                                                className="delteBtn"
                                                 onClick={() => {
                                                     handleDelete(c._id);
                                                     console.log(
