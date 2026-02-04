@@ -92,6 +92,30 @@ canvasSchema.statics.deleteById = async function (canvasId, userId) {
   return deletedCanvas;
 };
 
+canvasSchema.statics.shareCanvas = async function (canvasId, userEmail, sharedWithEmail) {
+    try {
+        const canvas = await this.findById(canvasId);
+        if (!canvas) {
+            throw new Error("Canvas not found");
+        }
+        const owner = await User.findOne({ email: userEmail });
+        if (!owner || !canvas.owner.equals(owner._id)) {
+            throw new Error("Not authorized to share this canvas");
+        }
+        const sharedWithUser = await User.findOne({ email: sharedWithEmail });
+        if (!sharedWithUser) {
+            throw new Error("User to share with not found");
+        }
+        if (canvas.shared.includes(sharedWithUser._id)) {
+            throw new Error("Canvas already shared with this user");
+        }
+        canvas.shared.push(sharedWithUser._id);
+        await canvas.save();
+        return canvas;
+    } catch (error) {
+        throw new Error("Error sharing canvas: " + error.message);
+    }
+};      
 
 const Canvas = mongoose.model("Canvas", canvasSchema);
 

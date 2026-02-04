@@ -8,9 +8,12 @@ const {
     loadCanvasById,
     updateCanvasById,
     deleteCanvasById,
+    shareCanvasById,
+        
 } = require("../controllers/canvaController");
 
 console.log(" CANVA ROUTES LOADED");
+router.put("/share/:id", authenticateUser, shareCanvasById);
 router.get("/", authenticateUser, getCanvases);
 router.post("/", authenticateUser, createCanvas);
 router.get("/:id", authenticateUser, loadCanvasById);

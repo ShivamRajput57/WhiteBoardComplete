@@ -15,9 +15,15 @@ export default function Home() {
     const { isAuthenticated, login, logout } = useContext(AuthContext);
     const [userId, setUserId] = useState(getCurrentUserId());
     const navigate = useNavigate();
+
     const [canvases, setCanvases] = useState([]);
     const [newCanvaName, setNewCanvaName] = useState("");
     const [loading, setLoading] = useState(true);
+
+    // ✅ NEW: States for Sharing
+    const [shareEmail, setShareEmail] = useState("");
+    const [sharingCanvasId, setSharingCanvasId] = useState(null);
+
     const handleDelete = async (canvasId) => {
         const token = localStorage.getItem("token");
         try {
@@ -60,7 +66,7 @@ export default function Home() {
             if (err.response?.status === 401) {
                 toast.info("Session expired. Please login again.");
                 logout();
-                navigate("/"); //  REDIRECT HERE
+                navigate("/");
             } else {
                 toast.error(
                     err.response?.data?.message || "Failed to load canvases",
@@ -81,10 +87,12 @@ export default function Home() {
     const handleCreateCanva = async (e) => {
         e.preventDefault();
         const token = localStorage.getItem("token");
+
         if (!newCanvaName.trim()) {
             toast.warning("Please enter a canva name");
             return;
         }
+
         try {
             await api.post(
                 "/canvases",
@@ -94,6 +102,7 @@ export default function Home() {
                 },
                 { headers: { Authorization: token } },
             );
+
             toast.success("New canva created");
             setNewCanvaName("");
             fetchCanvases();
@@ -101,6 +110,33 @@ export default function Home() {
             console.error("Create canva failed:", err);
             toast.error(
                 err.response?.data?.message || "Failed to create canva",
+            );
+        }
+    };
+
+    // ✅ NEW: Share Canvas Function
+    const handleShareCanvas = async (canvasId) => {
+        const token = localStorage.getItem("token");
+
+        if (!shareEmail.trim()) {
+            toast.warning("Please enter an email");
+            return;
+        }
+
+        try {
+            await api.put(
+                `/canvases/share/${canvasId}`,
+                { sharedWithEmail: shareEmail },
+                { headers: { Authorization: token } }
+            );
+
+            toast.success("Canvas shared successfully");
+            setShareEmail("");
+            setSharingCanvasId(null);
+        } catch (err) {
+            console.error("Share failed:", err);
+            toast.error(
+                err.response?.data?.message || "Failed to share canvas"
             );
         }
     };
@@ -158,49 +194,83 @@ export default function Home() {
                 <p>No canvases found.</p>
             ) : (
                 <div className="canvases-grid">
-                    {canvases.map(
-                        (c) => (
-                            console.log("Rendering canvas:", c),
-                            (
-                                <div key={c._id} className="canvas-card">
-                                    <h4>{c.canvaName}</h4>
-                                    <p>Owner Name: {c.ownerName}</p>
-                                    <p>
-                                        Created:{" "}
-                                        {c.createdAt
-                                            ? new Date(
-                                                  c.createdAt,
-                                              ).toLocaleString()
-                                            : "-"}
-                                    </p>
+                    {canvases.map((c) => (
+                        <div key={c._id} className="canvas-card">
+                            <h4>{c.canvaName}</h4>
+                            <p>Owner Name: {c.ownerName}</p>
+                            <p>
+                                Created:{" "}
+                                {c.createdAt
+                                    ? new Date(
+                                          c.createdAt,
+                                      ).toLocaleString()
+                                    : "-"}
+                            </p>
 
-                                    <div className="canvas-card-buttons">
-                                        <button
-                                            onClick={() =>
-                                                navigate(`/canvases/${c._id}`)
-                                            }
-                                        >
-                                            Go to canva
-                                        </button>
-                                        {c.owner === userId && (
-                                            <button
-                                                className="delteBtn"
-                                                onClick={() => {
-                                                    handleDelete(c._id);
-                                                    console.log(
-                                                        "Delete canvas with ID:",
-                                                        c._id,
-                                                    );
-                                                }}
-                                            >
-                                                Delete
-                                            </button>
-                                        )}
-                                    </div>
+                            <div className="canvas-card-buttons">
+                                <button
+                                    onClick={() =>
+                                        navigate(`/canvases/${c._id}`)
+                                    }
+                                >
+                                    Go to canva
+                                </button>
+
+                                {c.owner === userId && (
+                                    <button
+                                        className="delteBtn"
+                                        onClick={() =>
+                                            handleDelete(c._id)
+                                        }
+                                    >
+                                        Delete
+                                    </button>
+                                )}
+
+                                {/* ✅ SHARE BUTTON */}
+                                <button
+                                    onClick={() => {
+                                        setSharingCanvasId(c._id);
+                                        setShareEmail("");
+                                    }}
+                                >
+                                    Share
+                                </button>
+                            </div>
+
+                            {/* ✅ EMAIL INPUT (SHOW ONLY WHEN SHARE CLICKED) */}
+                            {sharingCanvasId === c._id && (
+                                <div style={{ marginTop: "10px" }}>
+                                    <input
+                                        type="email"
+                                        placeholder="Enter email"
+                                        value={shareEmail}
+                                        onChange={(e) =>
+                                            setShareEmail(e.target.value)
+                                        }
+                                    />
+
+                                    <button
+                                        onClick={() =>
+                                            handleShareCanvas(c._id)
+                                        }
+                                        style={{ marginLeft: "8px" }}
+                                    >
+                                        Send
+                                    </button>
+
+                                    <button
+                                        onClick={() =>
+                                            setSharingCanvasId(null)
+                                        }
+                                        style={{ marginLeft: "5px" }}
+                                    >
+                                        Cancel
+                                    </button>
                                 </div>
-                            )
-                        ),
-                    )}
+                            )}
+                        </div>
+                    ))}
                 </div>
             )}
         </div>
