@@ -8,6 +8,14 @@ import ToolBoxProvider from "../ToolBoxProvider";
 import DashboardBtn from "../DashboardBtn/DashboardBtn";
 import SaveBtn from "../SaveBtn/SaveBtn";
 import api from "../../api/axios";
+import { io } from "socket.io-client";
+
+const socket = io("http://localhost:8082", {
+    reconnection: true,
+    reconnectionDelay: 1000,
+    reconnectionDelayMax: 5000,
+    reconnectionAttempts: 5,
+});
 
 const QuickBoard = ({ showDashboardBtn, eachCanvas }) => {
     if (!eachCanvas) {
@@ -23,19 +31,30 @@ const QuickBoard = ({ showDashboardBtn, eachCanvas }) => {
         );
     }
     const { id } = useParams();
+    const canvasId = id;
     const [currentBoardData, setCurrentBoardData] = useState(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
+
+    useEffect(() => {
+        // 🔥 JOIN ROOM WHEN USER OPENS CANVAS
+        socket.emit("joinCanvasRoom", canvasId);
+
+        return () => {
+            // 🔥 LEAVE ROOM WHEN USER LEAVES PAGE
+            socket.emit("leaveCanvasRoom", canvasId);
+        };
+    }, [canvasId]);
 
     useEffect(() => {
         const fetchCanvasData = async () => {
             try {
                 if (id) {
                     const token = localStorage.getItem("token");
-                   
-                    const response = await api.get(`/canvases/${id}`,{
-        headers: { Authorization: token },
-      });
+
+                    const response = await api.get(`/canvases/${id}`, {
+                        headers: { Authorization: token },
+                    });
                     setCurrentBoardData(response.data);
                     console.log("Current Board Data:", response.data);
                 }

@@ -4,27 +4,63 @@ const Port = process.env.PORT || 8082;
 
 const express = require("express");
 const cors = require("cors");
+const http = require("http");           // ✅ NEW
+const { Server } = require("socket.io"); // ✅ NEW
+
 const app = express();
+const server = http.createServer(app);   // ✅ NEW
+const io = new Server(server, {          // ✅ NEW
+    cors: {
+        origin: "http://localhost:5173", // change if your frontend runs elsewhere
+        methods: ["GET", "POST", "PUT", "DELETE"]
+    }
+});
 
+// ----------- MIDDLEWARE -----------
 app.use(cors());
-
-// 🔥 FIX HERE
 app.use(express.json({ limit: "10mb" }));
 app.use(express.urlencoded({ limit: "10mb", extended: true }));
 
-const userRoutes = require("./routes/userRoute");
-const canvaRoutes = require("./routes/canvaRoutes");
-
+// ----------- DATABASE -----------
 const connectToDatabase = require("./db/db");
 connectToDatabase()
   .then(() => console.log("✅ Connected to MongoDB"))
   .catch(err => console.error("❌ MongoDB connection error:", err));
 
-console.log("✅ SERVER.JS RUNNING");
+// ----------- SOCKET.IO CONNECTION -----------
+io.on("connection", (socket) => {
+    console.log("🟢 User connected:", socket.id);
+
+    // JOIN ROOM WHEN USER OPENS CANVAS
+    socket.on("joinCanvasRoom", (canvasId) => {
+        socket.join(canvasId);
+        console.log(`User ${socket.id} joined room: ${canvasId}`);
+    });
+
+    // LEAVE ROOM WHEN USER CLOSES/LEAVES CANVAS
+    socket.on("leaveCanvasRoom", (canvasId) => {
+        socket.leave(canvasId);
+        console.log(`User ${socket.id} left room: ${canvasId}`);
+    });
+
+    socket.on("disconnect", () => {
+        console.log("🔴 User disconnected:", socket.id);
+    });
+});
+  
+// Make io available to routes
+app.set("io", io);   // 🔥 IMPORTANT LINE
+
+// ----------- ROUTES -----------
+const userRoutes = require("./routes/userRoute");
+const canvaRoutes = require("./routes/canvaRoutes");
 
 app.use("/canvases", canvaRoutes);
 app.use("/", userRoutes);
 
-app.listen(Port, () => {
+console.log("✅ SERVER.JS RUNNING");
+
+// ----------- START SERVER -----------
+server.listen(Port, () => {
     console.log(`Server is running on port ${Port}`);
 });

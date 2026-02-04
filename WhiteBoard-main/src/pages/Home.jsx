@@ -1,10 +1,20 @@
 import React, { useEffect, useState, useContext } from "react";
 import { useNavigate } from "react-router-dom";
+import io from "socket.io-client";
 import AuthContext from "../Store/AuthContext";
 import api from "../api/axios";
 import { toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import "./Home.css";
+
+
+// Initialize socket connection
+const socket = io("http://localhost:8082", {
+    reconnection: true,
+    reconnectionDelay: 1000,
+    reconnectionDelayMax: 5000,
+    reconnectionAttempts: 5,
+});
 
 export default function Home() {
     const getCurrentUserId = () => {
@@ -127,7 +137,7 @@ export default function Home() {
             await api.put(
                 `/canvases/share/${canvasId}`,
                 { sharedWithEmail: shareEmail },
-                { headers: { Authorization: token } }
+                { headers: { Authorization: token } },
             );
 
             toast.success("Canvas shared successfully");
@@ -136,10 +146,20 @@ export default function Home() {
         } catch (err) {
             console.error("Share failed:", err);
             toast.error(
-                err.response?.data?.message || "Failed to share canvas"
+                err.response?.data?.message || "Failed to share canvas",
             );
         }
     };
+    useEffect(() => {
+        socket.on("canvasShared", (data) => {
+            console.log("Canvas shared event received:", data);
+            fetchCanvases(); // 🔥 AUTO REFRESH LIST
+        });
+
+        return () => {
+            socket.off("canvasShared");
+        };
+    }, [fetchCanvases]);
 
     return (
         <div className="home-container">
@@ -201,9 +221,7 @@ export default function Home() {
                             <p>
                                 Created:{" "}
                                 {c.createdAt
-                                    ? new Date(
-                                          c.createdAt,
-                                      ).toLocaleString()
+                                    ? new Date(c.createdAt).toLocaleString()
                                     : "-"}
                             </p>
 
@@ -219,9 +237,7 @@ export default function Home() {
                                 {c.owner === userId && (
                                     <button
                                         className="delteBtn"
-                                        onClick={() =>
-                                            handleDelete(c._id)
-                                        }
+                                        onClick={() => handleDelete(c._id)}
                                     >
                                         Delete
                                     </button>
@@ -251,18 +267,14 @@ export default function Home() {
                                     />
 
                                     <button
-                                        onClick={() =>
-                                            handleShareCanvas(c._id)
-                                        }
+                                        onClick={() => handleShareCanvas(c._id)}
                                         style={{ marginLeft: "8px" }}
                                     >
                                         Send
                                     </button>
 
                                     <button
-                                        onClick={() =>
-                                            setSharingCanvasId(null)
-                                        }
+                                        onClick={() => setSharingCanvasId(null)}
                                         style={{ marginLeft: "5px" }}
                                     >
                                         Cancel

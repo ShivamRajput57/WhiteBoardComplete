@@ -1,6 +1,5 @@
 const mongoose = require("mongoose");
 const User = require("./userModel");
-
 const canvasSchema = new mongoose.Schema({
     owner: {
         type: mongoose.Schema.Types.ObjectId,
