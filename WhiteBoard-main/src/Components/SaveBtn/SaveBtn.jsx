@@ -27,7 +27,7 @@ const SaveBtn = () => {
         // Implement save functionality
         const token = localStorage.getItem("token");
         try {
-            if (!id) {
+            if (!id || !isAuthenticated) {
                 console.error("No canvas ID found in URL");
                 return;
             }

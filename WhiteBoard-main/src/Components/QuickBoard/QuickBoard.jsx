@@ -8,6 +8,7 @@ import ToolBoxProvider from "../ToolBoxProvider";
 import DashboardBtn from "../DashboardBtn/DashboardBtn";
 import SaveBtn from "../SaveBtn/SaveBtn";
 import api from "../../api/axios";
+
 import { io } from "socket.io-client";
 
 const socket = io("http://localhost:8082", {
@@ -20,7 +21,7 @@ const socket = io("http://localhost:8082", {
 const QuickBoard = ({ showDashboardBtn, eachCanvas }) => {
     if (!eachCanvas) {
         return (
-            <BoardProvider>
+            <BoardProvider socket={null} canvasId={null} isRealtime={false}>
                 <ToolBoxProvider>
                     {showDashboardBtn && <DashboardBtn />}
                     <Board />
@@ -73,8 +74,14 @@ const QuickBoard = ({ showDashboardBtn, eachCanvas }) => {
     if (error) return <div>Error loading canvas: {error}</div>;
     console.log("Rendering QuickBoard with data:", currentBoardData.elements);
 
+    console.log("eachCanvas", eachCanvas);
     return (
-        <BoardProvider initialElements={currentBoardData.elements}>
+        <BoardProvider
+            socket={socket}
+            canvasId={canvasId}
+            initialElements={currentBoardData.elements}
+            isRealtime={true}
+        >
             <ToolBoxProvider>
                 <DashboardBtn />
                 <SaveBtn />

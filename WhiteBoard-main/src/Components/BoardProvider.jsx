@@ -18,8 +18,9 @@ import { getStroke } from "perfect-freehand";
 import { isPointNearElem } from "../Utils/Maths";
 import ToolBoxContext from "../Store/ToolBox-Context";
 let gen = rough.generator();
+import { io } from "socket.io-client";
 
-let BoardReducer = (state, action) => {
+let BoardReducer = (state, action, emitBoardChange) => {
     switch (action.type) {
         case TOOL_ACTIONS.CHANGE_TOOL: {
             console.log(action.payload.NewTool);
@@ -44,7 +45,7 @@ let BoardReducer = (state, action) => {
             );
 
             let prevEle = state.element;
-            return {
+            const newState = {
                 ...state,
                 actionState:
                     state.activeToolItem == TOOLS.TEXT
@@ -52,6 +53,9 @@ let BoardReducer = (state, action) => {
                         : ACTION_STATES.HOLDING,
                 element: [...prevEle, newEle],
             };
+            emitBoardChange(newState.element);
+
+            return newState;
         }
         case TOOL_ACTIONS.DRAW_MOVE: {
             let { clientX, clientY } = action.payload;
@@ -104,11 +108,13 @@ let BoardReducer = (state, action) => {
             );
             newHistory.push(elementCopy);
 
-            return {
+            const newState = {
                 ...state,
                 history: newHistory,
                 currGlobalIndex: state.currGlobalIndex + 1,
             };
+            emitBoardChange(newState.element);
+            return newState;
         }
 
         case TOOL_ACTIONS.ERASE: {
@@ -118,10 +124,12 @@ let BoardReducer = (state, action) => {
                 return !isPointNearElem(ele, clientX, clientY);
             });
             console.log("erased ele", newEle);
-            return {
+            const newState = {
                 ...state,
                 element: newEle,
             };
+            emitBoardChange(newState.element);
+            return newState;
         }
         case TOOL_ACTIONS.ERASE_UP: {
             const elementCopy = [...state.element];
@@ -130,11 +138,13 @@ let BoardReducer = (state, action) => {
                 state.currGlobalIndex + 1,
             );
             newHistory.push(elementCopy);
-            return {
+            const newState = {
                 ...state,
                 history: newHistory,
                 currGlobalIndex: state.currGlobalIndex + 1,
             };
+            emitBoardChange(newState.element);
+            return newState;
         }
 
         case TOOL_ACTIONS.CHANGE_TA_STATE: {
@@ -157,30 +167,38 @@ let BoardReducer = (state, action) => {
             );
             newHistory.push(newEle);
 
-            return {
+            const newState = {
                 ...state,
                 actionState: ACTION_STATES.NONE,
                 element: newEle,
                 history: newHistory,
                 currGlobalIndex: state.currGlobalIndex + 1,
             };
+            emitBoardChange(newState.element);
+            return newState;
         }
         case TOOL_ACTIONS.UNDO: {
             console.log("inside the undp");
             if (state.currGlobalIndex <= 0) return state;
-            return {
+            const newState = {
                 ...state,
                 element: state.history[state.currGlobalIndex - 1],
                 currGlobalIndex: state.currGlobalIndex - 1,
             };
+            emitBoardChange(newState.element);
+
+            return newState;
         }
         case TOOL_ACTIONS.REDO: {
             if (state.currGlobalIndex >= state.history.length - 1) return state;
-            return {
+            const newState = {
                 ...state,
                 element: state.history[state.currGlobalIndex + 1],
                 currGlobalIndex: state.currGlobalIndex + 1,
             };
+            emitBoardChange(newState.element);
+
+            return newState;
         }
         case TOOL_ACTIONS.SET_ELEMENTS: {
             const restoredElements = action.payload.elements.map((ele) => {
@@ -221,9 +239,33 @@ let BoardIntialState = {
     currGlobalIndex: 0,
 };
 
-const BoardProvider = ({ children, initialElements = [] }) => {
+const BoardProvider = ({
+    children,
+    initialElements = [],
+    socket = null,
+    canvasId = null,
+    isRealtime = false,
+}) => {
+    console.log("BoardProvider props:", { initialElements, socket, canvasId, isRealtime });
+    // Define emitBoardChange inside component to access props
+    const emitBoardChange = useCallback(
+        (elements) => {
+            console.log("emitBoardChange called with elements:", elements);
+            if (!isRealtime) return;
+            if (!socket || !canvasId) return;
+            console.log("Emitting boardChange with canvasId:", canvasId);
+
+            socket.emit("boardChange", {
+                canvasId,
+                elements,
+                timestamp: Date.now(),
+            });
+        },
+        [isRealtime, socket, canvasId],
+    );
+
     let [BoardState, dispatchBoardAction] = useReducer(
-        BoardReducer,
+        (state, action) => BoardReducer(state, action, emitBoardChange),
         BoardIntialState,
     );
     const { toolBoxState } = useContext(ToolBoxContext);
@@ -237,6 +279,24 @@ const BoardProvider = ({ children, initialElements = [] }) => {
             });
         }
     }, [initialElements]);
+    useEffect(() => {
+        if (!isRealtime || !socket || !canvasId) return;
+
+        const handler = (data) => {
+            if (data.canvasId === canvasId) {
+                dispatchBoardAction({
+                    type: TOOL_ACTIONS.SET_ELEMENTS,
+                    payload: { elements: data.elements },
+                });
+            }
+        };
+
+        socket.on("boardSync", handler);
+
+        return () => {
+            socket.off("boardSync", handler);
+        };
+    }, [isRealtime, socket, canvasId]);
 
     let handelOnClickTools = (NewTool) => {
         dispatchBoardAction({
