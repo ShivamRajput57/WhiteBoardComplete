@@ -1,55 +1,298 @@
 .home-container {
-    padding: 16px;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 24px;
+}
+
+.home-header {
+    margin-bottom: 18px;
+    border-radius: 18px;
+    padding: 22px;
+    background: linear-gradient(135deg, #eef2ff 0%, #dbeafe 100%);
+    border: 1px solid #dbe3ff;
+    box-shadow: 0 8px 24px rgba(59, 130, 246, 0.12);
+}
+
+.home-badge {
+    display: inline-block;
+    margin-bottom: 8px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    color: #1e3a8a;
+    background: rgba(255, 255, 255, 0.75);
+    border: 1px solid rgba(191, 219, 254, 0.9);
+}
+
+.home-title {
+    margin: 0;
+    font-size: 34px;
+    line-height: 1.1;
+    color: #0f172a;
+}
+
+.home-subtitle {
+    margin: 8px 0 0;
+    color: #334155;
+    font-size: 15px;
+    max-width: 620px;
+}
+
+.home-top-grid {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 14px;
+    margin-bottom: 14px;
 }
 
 .welcome-section {
-    margin-bottom: 16px;
+    margin-bottom: 0;
+    display: flex;
+}
+
+.welcome-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    min-height: 100%;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 16px;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
+}
+
+.welcome-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    margin-right: auto;
+}
+
+.welcome-label {
+    margin: 0;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    color: #64748b;
+    font-weight: 700;
+}
+
+.welcome-title {
+    margin: 0;
+    font-size: 22px;
+    line-height: 1.2;
+    font-weight: 700;
+    color: #0f172a;
+}
+
+.welcome-auth-card {
+    width: 100%;
+    max-width: 620px;
+    padding: 12px 14px;
 }
 
 .create-canva-form {
-    margin-bottom: 20px;
-    padding: 12px;
-    border: 1px solid #ddd;
-    border-radius: 8px;
-    max-width: 400px;
+    margin-bottom: 0;
+    padding: 16px;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    background: #ffffff;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
 }
 
-.create-canva-form input {
-    padding: 6px;
-    width: 100%;
-    margin-bottom: 8px;
+.form-title {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 700;
+    color: #334155;
+}
+
+.text-input {
+    flex: 1;
+    min-width: 0;
+    padding: 10px 12px;
+    border: 1px solid #d1d5db;
+    border-radius: 10px;
+    font-size: 14px;
+    outline: none;
+    transition:
+        border-color 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+.text-input:focus {
+    border-color: #4f46e5;
+    box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.14);
+}
+
+.btn {
+    border: none;
+    border-radius: 10px;
+    padding: 10px 13px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition:
+        transform 0.12s ease,
+        opacity 0.2s ease,
+        background-color 0.2s ease;
+}
+
+.btn:active {
+    transform: translateY(1px);
+}
+
+.btn-primary {
+    color: #fff;
+    background: #4f46e5;
+}
+
+.btn-primary:hover {
+    background: #4338ca;
+}
+
+.btn-secondary {
+    color: #1f2937;
+    background: #e5e7eb;
+}
+
+.btn-secondary:hover {
+    background: #d1d5db;
+}
+
+.btn-danger {
+    color: #fff;
+    background: #dc2626;
+}
+
+.btn-danger:hover {
+    background: #b91c1c;
+}
+
+.btn-ghost {
+    color: #374151;
+    background: #f3f4f6;
+}
+
+.btn-ghost:hover {
+    background: #e5e7eb;
+}
+
+.status-text {
+    margin: 8px 0;
+    color: #4b5563;
 }
 
 .canvases-grid {
     width: 100%;
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
     gap: 16px;
-    align-items: stretch;
+    align-items: start;
 }
 
 .canvas-card {
-    border: 1px solid #ddd;
-    padding: 12px;
-    border-radius: 8px;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+    border: 1px solid #e5e7eb;
+    padding: 14px;
+    border-radius: 12px;
+    background: #ffffff;
+    box-shadow: 0 3px 12px rgba(17, 24, 39, 0.06);
 }
 
-.canvas-card h4 {
+.canvas-title {
     margin: 0;
+    color: #111827;
+    font-size: 17px;
 }
 
-.canvas-card p {
-    margin: 6px 0 0 0;
+.canvas-meta {
+    margin: 7px 0 0;
     font-size: 12px;
+    color: #6b7280;
 }
 
 .canvas-card-buttons {
-    margin-top: 8px;
+    margin-top: 12px;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
 }
-.delteBtn{
-    
 
+.delteBtn {
+    border: none;
+    border-radius: 10px;
+    padding: 9px 12px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #fff;
+    background: #ef4444;
     cursor: pointer;
-    margin-left: 4px;
+    transition:
+        background-color 0.2s ease,
+        transform 0.12s ease;
+}
+
+.delteBtn:hover {
+    background: #dc2626;
+}
+
+.delteBtn:active {
+    transform: translateY(1px);
+}
+
+.share-box {
+    margin-top: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.share-box .text-input {
+    min-width: 220px;
+    flex: 1;
+}
+
+@media (max-width: 768px) {
+    .home-container {
+        padding: 16px;
+    }
+
+    .home-header {
+        padding: 18px;
+        border-radius: 14px;
+    }
+
+    .home-title {
+        font-size: 27px;
+    }
+
+    .home-top-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .welcome-auth-card {
+        max-width: 100%;
+    }
+
+    .create-canva-form {
+        width: 100%;
+    }
+
+    .share-box {
+        align-items: stretch;
+    }
+
+    .share-box .text-input {
+        min-width: 100%;
+    }
 }

@@ -8,6 +8,7 @@ import ToolBoxProvider from "../ToolBoxProvider";
 import DashboardBtn from "../DashboardBtn/DashboardBtn";
 import SaveBtn from "../SaveBtn/SaveBtn";
 import api from "../../api/axios";
+import "./QuickBoard.css";
 
 import { io } from "socket.io-client";
 
@@ -23,7 +24,14 @@ const QuickBoard = ({ showDashboardBtn, eachCanvas }) => {
         return (
             <BoardProvider socket={null} canvasId={null} isRealtime={false}>
                 <ToolBoxProvider>
-                    {showDashboardBtn && <DashboardBtn />}
+                    {showDashboardBtn && (
+                        <div className="canvas-top-actions">
+                            <div className="board-mode-indicator">
+                                QuickBoard
+                            </div>
+                            <DashboardBtn />
+                        </div>
+                    )}
                     <Board />
                     <ToolBar />
                     <ToolBox />
@@ -83,8 +91,14 @@ const QuickBoard = ({ showDashboardBtn, eachCanvas }) => {
             isRealtime={true}
         >
             <ToolBoxProvider>
-                <DashboardBtn />
-                <SaveBtn />
+                <div className="canvas-top-actions">
+                    <div className="board-mode-indicator">
+                        Board: {canvasId}
+                    </div>
+                    <div className="autosave-indicator">Auto save is on</div>
+                    <DashboardBtn />
+                    <SaveBtn />
+                </div>
                 <Board />
                 <ToolBar />
                 <ToolBox />

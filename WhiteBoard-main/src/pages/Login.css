@@ -1,0 +1,114 @@
+.login-page {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: linear-gradient(135deg, #f4f7ff 0%, #eaf7ff 100%);
+}
+
+.login-card {
+    width: 100%;
+    max-width: 420px;
+    background: #ffffff;
+    border-radius: 16px;
+    padding: 28px;
+    box-shadow: 0 10px 28px rgba(17, 24, 39, 0.1);
+    border: 1px solid #eef2ff;
+}
+
+.login-title {
+    margin: 0;
+    font-size: 28px;
+    font-weight: 700;
+    color: #1f2937;
+}
+
+.login-subtitle {
+    margin: 8px 0 20px;
+    color: #6b7280;
+    font-size: 14px;
+}
+
+.login-error {
+    margin: 0 0 12px;
+    color: #b91c1c;
+    background: #fee2e2;
+    border: 1px solid #fecaca;
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 13px;
+}
+
+.login-form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.login-input {
+    width: 100%;
+    border: 1px solid #d1d5db;
+    border-radius: 10px;
+    padding: 11px 12px;
+    font-size: 14px;
+    outline: none;
+    transition:
+        border-color 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+.login-input:focus {
+    border-color: #4f46e5;
+    box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
+}
+
+.login-button {
+    margin-top: 6px;
+    border: none;
+    border-radius: 10px;
+    padding: 11px 12px;
+    font-size: 15px;
+    font-weight: 600;
+    color: #ffffff;
+    background: #4f46e5;
+    cursor: pointer;
+    transition:
+        background-color 0.2s ease,
+        transform 0.15s ease;
+}
+
+.login-button:hover {
+    background: #4338ca;
+}
+
+.login-button:active {
+    transform: translateY(1px);
+}
+
+.login-footer-text {
+    margin: 16px 0 0;
+    color: #4b5563;
+    font-size: 14px;
+}
+
+.login-link {
+    color: #4f46e5;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.login-link:hover {
+    text-decoration: underline;
+}
+
+@media (max-width: 480px) {
+    .login-card {
+        padding: 22px;
+        border-radius: 14px;
+    }
+
+    .login-title {
+        font-size: 24px;
+    }
+}

@@ -7,7 +7,6 @@ import { toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import "./Home.css";
 
-
 // Initialize socket connection
 const socket = io("http://localhost:8082", {
     reconnection: true,
@@ -163,62 +162,93 @@ export default function Home() {
 
     return (
         <div className="home-container">
-            <h2>Home Page</h2>
+            <div className="home-header">
+                <span className="home-badge">Whiteboard Workspace</span>
+                <h2 className="home-title">Dashboard</h2>
+                <p className="home-subtitle">
+                    Manage, open, and share your canvases
+                </p>
+            </div>
+            <div className="home-top-grid">
+                <div className="welcome-section">
+                    {isAuthenticated ? (
+                        <div className="welcome-card welcome-auth-card">
+                            <div className="welcome-copy">
+                                <p className="welcome-label">Welcome back</p>
+                                <h3 className="welcome-title">
+                                    {localStorage.getItem("user")}
+                                </h3>
+                            </div>
+                            <button
+                                className="btn btn-danger"
+                                onClick={() => {
+                                    logout();
+                                    toast.info("Logged out successfully.");
+                                    navigate("/");
+                                }}
+                            >
+                                Logout
+                            </button>
+                        </div>
+                    ) : (
+                        <div className="welcome-card">
+                            <h3 className="welcome-title">
+                                You are not logged in.
+                            </h3>
+                            <button
+                                className="btn btn-primary"
+                                onClick={() =>
+                                    navigate("/login", {
+                                        state: { allowLogin: true },
+                                    })
+                                }
+                            >
+                                Go to Login
+                            </button>
 
-            <div className="welcome-section">
-                {isAuthenticated ? (
-                    <div>
-                        <h3>Welcome, {localStorage.getItem("user")}</h3>
-                        <button
-                            onClick={() => {
-                                logout();
-                                toast.info("Logged out successfully.");
-                                navigate("/");
-                            }}
-                        >
-                            Logout
-                        </button>
-                    </div>
-                ) : (
-                    <div>
-                        <h3>You are not logged in.</h3>
-                        <button onClick={() => navigate("/login")}>
-                            Go to Login
-                        </button>
+                            <button
+                                className="btn btn-secondary"
+                                onClick={() => navigate("/")}
+                            >
+                                QuickBoard
+                            </button>
+                        </div>
+                    )}
+                </div>
 
-                        <button onClick={() => navigate("/")}>
-                            QuickBoard
+                {isAuthenticated && (
+                    <form
+                        onSubmit={handleCreateCanva}
+                        className="create-canva-form"
+                    >
+                        <p className="form-title">Create New Canva</p>
+                        <input
+                            className="text-input"
+                            type="text"
+                            placeholder="New canva name"
+                            value={newCanvaName}
+                            onChange={(e) => setNewCanvaName(e.target.value)}
+                        />
+                        <button className="btn btn-primary" type="submit">
+                            Create new canva
                         </button>
-                    </div>
+                    </form>
                 )}
             </div>
 
-            {isAuthenticated && (
-                <form
-                    onSubmit={handleCreateCanva}
-                    className="create-canva-form"
-                >
-                    <input
-                        type="text"
-                        placeholder="New canva name"
-                        value={newCanvaName}
-                        onChange={(e) => setNewCanvaName(e.target.value)}
-                    />
-                    <button type="submit">Create new canva</button>
-                </form>
-            )}
-
             {loading ? (
-                <p>Loading canvases...</p>
+                <p className="status-text">Loading canvases...</p>
             ) : canvases.length === 0 ? (
-                <p>No canvases found.</p>
+                <p className="status-text">No canvases found.</p>
             ) : (
                 <div className="canvases-grid">
                     {canvases.map((c) => (
                         <div key={c._id} className="canvas-card">
-                            <h4>{c.canvaName}</h4>
-                            <p>Owner Name: {c.ownerName}</p>
-                            <p>
+                            <h4 className="canvas-title">{c.canvaName}</h4>
+                            <p className="canvas-meta">
+                                Owner Name: {c.ownerName}
+                            </p>
+                            <p className="canvas-meta">
                                 Created:{" "}
                                 {c.createdAt
                                     ? new Date(c.createdAt).toLocaleString()
@@ -227,6 +257,7 @@ export default function Home() {
 
                             <div className="canvas-card-buttons">
                                 <button
+                                    className="btn btn-primary"
                                     onClick={() =>
                                         navigate(`/canvases/${c._id}`)
                                     }
@@ -245,6 +276,7 @@ export default function Home() {
 
                                 {/* ✅ SHARE BUTTON */}
                                 <button
+                                    className="btn btn-secondary"
                                     onClick={() => {
                                         setSharingCanvasId(c._id);
                                         setShareEmail("");
@@ -256,8 +288,9 @@ export default function Home() {
 
                             {/* ✅ EMAIL INPUT (SHOW ONLY WHEN SHARE CLICKED) */}
                             {sharingCanvasId === c._id && (
-                                <div style={{ marginTop: "10px" }}>
+                                <div className="share-box">
                                     <input
+                                        className="text-input"
                                         type="email"
                                         placeholder="Enter email"
                                         value={shareEmail}
@@ -267,15 +300,15 @@ export default function Home() {
                                     />
 
                                     <button
+                                        className="btn btn-primary"
                                         onClick={() => handleShareCanvas(c._id)}
-                                        style={{ marginLeft: "8px" }}
                                     >
                                         Send
                                     </button>
 
                                     <button
+                                        className="btn btn-ghost"
                                         onClick={() => setSharingCanvasId(null)}
-                                        style={{ marginLeft: "5px" }}
                                     >
                                         Cancel
                                     </button>

@@ -19,7 +19,7 @@ const SaveBtn = () => {
     let gotToDashboard = () => {
         // Implement navigation to dashboard
         if (!isAuthenticated) {
-            navigate("/login");
+            navigate("/login", { state: { allowLogin: true } });
         }
     };
 
@@ -34,10 +34,10 @@ const SaveBtn = () => {
             console.log("Saving canvas with ID:", id);
             await api.put(
                 `/canvases/${id}`,
-                { elements: element }, 
+                { elements: element },
                 {
                     headers: {
-                        Authorization: `Bearer ${token}`, 
+                        Authorization: `Bearer ${token}`,
                     },
                 },
             );
@@ -57,7 +57,7 @@ const SaveBtn = () => {
                 console.log("current Elements", element);
                 //save this element to backend if authenticated
                 if (!isAuthenticated) {
-                    navigate("/login");
+                    navigate("/login", { state: { allowLogin: true } });
                     return;
                 }
                 //API call to save the element

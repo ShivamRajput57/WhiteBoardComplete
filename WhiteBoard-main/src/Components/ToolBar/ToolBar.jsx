@@ -1,4 +1,4 @@
-import React, { useContext, useState } from "react";
+import React, { useContext, useEffect, useRef, useState } from "react";
 
 import cx from "classnames";
 import classes from "./ToolBar.module.css";
@@ -20,8 +20,55 @@ import BoardContext from "../../Store/Board-context.jsx";
 const ToolBar = () => {
     let { activeToolItem, handelOnClickTools, undo, redo } =
         useContext(BoardContext);
+    const [isDownloadActive, setIsDownloadActive] = useState(false);
+    const [isUndoActive, setIsUndoActive] = useState(false);
+    const [isRedoActive, setIsRedoActive] = useState(false);
+    const downloadTimerRef = useRef(null);
+    const undoTimerRef = useRef(null);
+    const redoTimerRef = useRef(null);
+
+    useEffect(() => {
+        return () => {
+            if (downloadTimerRef.current) {
+                clearTimeout(downloadTimerRef.current);
+            }
+            if (undoTimerRef.current) {
+                clearTimeout(undoTimerRef.current);
+            }
+            if (redoTimerRef.current) {
+                clearTimeout(redoTimerRef.current);
+            }
+        };
+    }, []);
+
+    let handleUndo = () => {
+        setIsUndoActive(true);
+        if (undoTimerRef.current) {
+            clearTimeout(undoTimerRef.current);
+        }
+        undo();
+        undoTimerRef.current = setTimeout(() => {
+            setIsUndoActive(false);
+        }, 350);
+    };
+
+    let handleRedo = () => {
+        setIsRedoActive(true);
+        if (redoTimerRef.current) {
+            clearTimeout(redoTimerRef.current);
+        }
+        redo();
+        redoTimerRef.current = setTimeout(() => {
+            setIsRedoActive(false);
+        }, 350);
+    };
 
     let handleDownloadImage = () => {
+        setIsDownloadActive(true);
+        if (downloadTimerRef.current) {
+            clearTimeout(downloadTimerRef.current);
+        }
+
         const canvas = document.getElementById("board-canvas");
 
         // Create a temporary canvas with white background
@@ -43,6 +90,10 @@ const ToolBar = () => {
         link.download = "whiteboard_image.jpg";
         link.href = data;
         link.click();
+
+        downloadTimerRef.current = setTimeout(() => {
+            setIsDownloadActive(false);
+        }, 350);
     };
 
     return (
@@ -104,26 +155,29 @@ const ToolBar = () => {
                 <MdOutlineFormatColorText />
             </div>
             <div
-                className={cx(classes.toolItem)}
-                onClick={(e) => {
-                    undo();
-                    
-                }}
+                className={cx(classes.toolItem, {
+                    [classes.active]: isUndoActive,
+                })}
+                onClick={handleUndo}
                 style={{ cursor: "pointer" }}
             >
                 <FaUndo />
             </div>
             <div
-                className={cx(classes.toolItem)}
-                onClick={(e) => {
-                    redo();
-                    
-                }}
+                className={cx(classes.toolItem, {
+                    [classes.active]: isRedoActive,
+                })}
+                onClick={handleRedo}
                 style={{ cursor: "pointer" }}
             >
                 <FaRedo />
             </div>
-            <div className={classes.toolItem} onClick={handleDownloadImage}>
+            <div
+                className={cx(classes.toolItem, {
+                    [classes.active]: isDownloadActive,
+                })}
+                onClick={handleDownloadImage}
+            >
                 <FaFileDownload />
             </div>
         </div>

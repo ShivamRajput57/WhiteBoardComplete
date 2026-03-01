@@ -1,0 +1,100 @@
+.canvas-top-actions .DashboardBtn,
+.canvas-top-actions .saveBtn {
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+    padding: 10px 16px;
+    margin: 0;
+    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.2);
+    backdrop-filter: blur(6px);
+    transition:
+        transform 0.15s ease,
+        box-shadow 0.2s ease,
+        background-color 0.2s ease;
+}
+
+.canvas-top-actions .DashboardBtn {
+    top: 16px;
+    right: 16px;
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+}
+
+.canvas-top-actions .DashboardBtn:hover {
+    background: linear-gradient(135deg, #0ea774 0%, #047857 100%);
+    transform: translateY(-1px);
+    box-shadow: 0 10px 24px rgba(5, 150, 105, 0.35);
+}
+
+.canvas-top-actions .saveBtn {
+    top: 68px;
+    right: 16px;
+    background: linear-gradient(135deg, #4f46e5 0%, #4338ca 100%);
+}
+
+.canvas-top-actions .saveBtn:hover {
+    background: linear-gradient(135deg, #4338ca 0%, #3730a3 100%);
+    transform: translateY(-1px);
+    box-shadow: 0 10px 24px rgba(67, 56, 202, 0.35);
+}
+
+.board-mode-indicator {
+    position: fixed;
+    top: 16px;
+    left: 16px;
+    z-index: 1000;
+    padding: 7px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #0f172a;
+    background: rgba(255, 255, 255, 0.95);
+    border: 1px solid #cbd5e1;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+}
+
+.autosave-indicator {
+    position: fixed;
+    top: 52px;
+    left: 16px;
+    z-index: 1000;
+    padding: 7px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #065f46;
+    background-color: #d1fae5;
+    border: 1px solid #a7f3d0;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+}
+
+@media (max-width: 768px) {
+    .canvas-top-actions .DashboardBtn,
+    .canvas-top-actions .saveBtn {
+        font-size: 12px;
+        padding: 8px 12px;
+    }
+
+    .canvas-top-actions .DashboardBtn {
+        top: 12px;
+        right: 10px;
+    }
+
+    .canvas-top-actions .saveBtn {
+        top: 58px;
+        right: 10px;
+    }
+
+    .board-mode-indicator {
+        top: 12px;
+        left: 10px;
+        font-size: 11px;
+    }
+
+    .autosave-indicator {
+        top: 42px;
+        left: 10px;
+        font-size: 11px;
+    }
+}

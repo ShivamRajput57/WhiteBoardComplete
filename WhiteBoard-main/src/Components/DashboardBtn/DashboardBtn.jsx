@@ -1,4 +1,3 @@
-
 import AuthContext from "../../Store/AuthContext";
 import "./DashBoardBtn.css";
 import { useNavigate } from "react-router-dom";
@@ -8,24 +7,20 @@ import "react-toastify/dist/ReactToastify.css";
 import { useContext } from "react";
 
 const DashboardBtn = () => {
-    const {isAuthenticated} = useContext(AuthContext);
+    const { isAuthenticated } = useContext(AuthContext);
     const navigate = useNavigate();
     let gotToDashboard = () => {
-        
-
         // Implement navigation to dashboard
-        if (! isAuthenticated) {
-            navigate("/login");
+        if (!isAuthenticated) {
+            navigate("/login", { state: { fromDashboard: true } });
             return;
-            
         }
-        navigate("/home"); 
+        navigate("/home");
     };
     return (
         <button
             className="DashboardBtn"
             onClick={() => {
-               
                 gotToDashboard();
             }}
         >
