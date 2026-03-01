@@ -4,28 +4,55 @@ const Port = process.env.PORT || 8082;
 const Canvas = require("./models/canvaModel");
 const express = require("express");
 const cors = require("cors");
-const http = require("http");           // ✅ NEW
+const http = require("http"); // ✅ NEW
 const { Server } = require("socket.io"); // ✅ NEW
+const allowedOrigins = [
+    "http://localhost:5173",
+    process.env.FRONTEND_URL,
+].filter(Boolean);
 
 const app = express();
-const server = http.createServer(app);   // ✅ NEW
-const io = new Server(server, {          // ✅ NEW
+const server = http.createServer(app); // ✅ NEW
+const io = new Server(server, {
+    // ✅ NEW
     cors: {
-        origin: "http://localhost:5173", // change if your frontend runs elsewhere
-        methods: ["GET", "POST", "PUT", "DELETE"]
-    }
+        origin: (origin, callback) => {
+            if (!origin) return callback(null, true);
+            if (
+                allowedOrigins.includes(origin) ||
+                /https:\/\/.*\.vercel\.app$/.test(origin)
+            ) {
+                return callback(null, true);
+            }
+            return callback(new Error("Not allowed by Socket.IO CORS"));
+        },
+        methods: ["GET", "POST", "PUT", "DELETE"],
+    },
 });
 
 // ----------- MIDDLEWARE -----------
-app.use(cors());
+app.use(
+    cors({
+        origin: (origin, callback) => {
+            if (!origin) return callback(null, true);
+            if (
+                allowedOrigins.includes(origin) ||
+                /https:\/\/.*\.vercel\.app$/.test(origin)
+            ) {
+                return callback(null, true);
+            }
+            return callback(new Error("Not allowed by CORS"));
+        },
+    }),
+);
 app.use(express.json({ limit: "10mb" }));
 app.use(express.urlencoded({ limit: "10mb", extended: true }));
 
 // ----------- DATABASE -----------
 const connectToDatabase = require("./db/db");
 connectToDatabase()
-  .then(() => console.log("✅ Connected to MongoDB"))
-  .catch(err => console.error("❌ MongoDB connection error:", err));
+    .then(() => console.log("✅ Connected to MongoDB"))
+    .catch((err) => console.error("❌ MongoDB connection error:", err));
 
 // ----------- SOCKET.IO CONNECTION -----------
 io.on("connection", (socket) => {
@@ -50,14 +77,14 @@ io.on("connection", (socket) => {
             socket.to(canvasId).emit("boardSync", {
                 canvasId,
                 elements,
-                timestamp
+                timestamp,
             });
 
             // 2️⃣ AUTOSAVE TO DATABASE (overwrite latest board)
             await Canvas.findByIdAndUpdate(
                 canvasId,
-                { elements },   // save full board
-                { new: true }
+                { elements }, // save full board
+                { new: true },
             );
 
             console.log(`💾 Autosaved canvas: ${canvasId}`);
@@ -72,7 +99,7 @@ io.on("connection", (socket) => {
 });
 
 // Make io available to routes
-app.set("io", io);   // 🔥 IMPORTANT LINE
+app.set("io", io); // 🔥 IMPORTANT LINE
 
 // ----------- ROUTES -----------
 const userRoutes = require("./routes/userRoute");
