@@ -1,7 +1,7 @@
 import axios from "axios";
 
 const api = axios.create({
-  baseURL: "http://localhost:8082", // backend URL
+  baseURL: "https://whiteboardcomplete.onrender.com", // backend URL
   headers: {
     "Content-Type": "application/json",
   },

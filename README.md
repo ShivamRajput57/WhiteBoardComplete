@@ -245,6 +245,45 @@ This project demonstrates:
 You can explain both implementation depth (controllers, middleware, sockets) and user experience decisions (quickboard guest mode, dashboard management, autosave indicators).
 
 ---
+---
+
+## 10) Screenshots
+
+### QuickBoard (Guest Mode)
+
+![QuickBoard](screenshots/quickboard.png)
+
+---
+
+### Drawing Tools
+
+![Drawing](screenshots/drawing.png)
+
+---
+
+### Login Page
+
+![Login](screenshots/login.png)
+
+---
+
+### Dashboard
+
+![Dashboard](screenshots/dashboard.png)
+
+---
+
+### Share Canvas
+
+![Share](screenshots/share.png)
+
+---
+
+### Canvas Board
+
+![Canvas](screenshots/canvas.png)
+
+---
 
 
 

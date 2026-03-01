@@ -12,7 +12,10 @@ import "./QuickBoard.css";
 
 import { io } from "socket.io-client";
 
-const socket = io("http://localhost:8082", {
+const SOCKET_URL =
+    import.meta.env.VITE_API_URL || "https://whiteboardcomplete.onrender.com";
+
+const socket = io(SOCKET_URL, {
     reconnection: true,
     reconnectionDelay: 1000,
     reconnectionDelayMax: 5000,

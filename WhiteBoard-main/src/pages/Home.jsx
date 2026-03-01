@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useContext } from "react";
+import React, { useEffect, useState, useContext, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import io from "socket.io-client";
 import AuthContext from "../Store/AuthContext";
@@ -8,7 +8,10 @@ import "react-toastify/dist/ReactToastify.css";
 import "./Home.css";
 
 // Initialize socket connection
-const socket = io("http://localhost:8082", {
+const SOCKET_URL =
+    import.meta.env.VITE_API_URL || "https://whiteboardcomplete.onrender.com";
+
+const socket = io(SOCKET_URL, {
     reconnection: true,
     reconnectionDelay: 1000,
     reconnectionDelayMax: 5000,
@@ -49,7 +52,7 @@ export default function Home() {
         }
     };
 
-    const fetchCanvases = async () => {
+    const fetchCanvases = useCallback(async () => {
         const token = localStorage.getItem("token");
 
         if (!token) {
@@ -84,7 +87,7 @@ export default function Home() {
         } finally {
             setLoading(false);
         }
-    };
+    }, [logout, navigate]);
 
     useEffect(() => {
         const userName = localStorage.getItem("user");
@@ -150,13 +153,15 @@ export default function Home() {
         }
     };
     useEffect(() => {
-        socket.on("canvasShared", (data) => {
+        const handleCanvasShared = (data) => {
             console.log("Canvas shared event received:", data);
-            fetchCanvases(); // 🔥 AUTO REFRESH LIST
-        });
+            fetchCanvases();
+        };
+
+        socket.on("canvasShared", handleCanvasShared);
 
         return () => {
-            socket.off("canvasShared");
+            socket.off("canvasShared", handleCanvasShared);
         };
     }, [fetchCanvases]);
 
